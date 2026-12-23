@@ -1,6 +1,6 @@
 # agent-toolkit
 
-Toolkit personal de Nelson para agentes de IA: hoy incluye **skills para DeepSeek Harness (DSH)** enfocadas en auditar cambios de código y sincronizar los hallazgos con Linear. La idea es que el repo crezca con **MCP propios**, plantillas y utilidades a medida que se necesiten.
+Toolkit personal de Nelson para agentes de IA. Incluye **skills en formato Agent Skills** para auditar cambios de código y sincronizar los hallazgos con Linear, pensadas para DeepSeek Harness (DSH) y para cualquier agente compatible (Claude Code, Codex, Cursor, Gemini CLI, Antigravity, OpenCode, etc.). La idea es que el repo crezca con **MCP propios**, plantillas y utilidades a medida que se necesiten.
 
 ## Contenido actual
 
@@ -31,12 +31,12 @@ agent-toolkit/
 ```
 
 - `skills/` es la raíz de skills: un directorio por skill, con su `SKILL.md` adentro. Los archivos de `references/` son plantillas de invocación que se consultan desde `SKILL.md`.
-- `README.md` queda fuera de `skills/` para que DSH no lo interprete como una skill.
+- `README.md` queda fuera de `skills/` para que el descubrimiento de skills no lo tome como una skill.
 - `mcp/` todavía no existe; su lugar está reservado en la estructura prevista.
 
-## Uso rápido en DSH
+## Uso rápido
 
-Escribí `/` en el compositor y elegí la skill, invocá con `/nombre`, o pedile al agente que use la skill por su nombre («Aplicá la skill …»). DSH muestra en su catálogo solo el `name` y el `description`; el cuerpo de `SKILL.md` se carga cuando se usa la skill.
+Las skills se invocan por su nombre. En DSH podés escribir `/` en el compositor y elegirla, usar `/nombre`, o pedirle al agente que la aplique («Aplicá la skill …»). En el resto de los agentes compatibles, invocá la skill como corresponda (`/nombre` o pidiéndola por nombre). El catálogo muestra solo el `name` y el `description`; el cuerpo de `SKILL.md` se carga cuando se usa la skill.
 
 ### 1. Auditar cambios
 
@@ -85,6 +85,29 @@ Plantilla: [prompt base](skills/linear-audit-sync/references/prompt-base.md)
 
 ## Instalación de las skills
 
+Las skills siguen el formato **Agent Skills** (un directorio por skill con `SKILL.md` adentro). Se pueden instalar globalmente —para todos los proyectos y todos los agentes compatibles de la máquina— o solo en un proyecto.
+
+### Global con la CLI de skills (recomendado)
+
+Requiere Node.js 22.20 o superior:
+
+```bash
+npx skills add nelsonp17/agent-toolkit -g -y
+```
+
+- `-g` instala a nivel usuario (todos los proyectos) y `-y` evita las preguntas interactivas.
+- Instala las skills en `~/.agents/skills/`, la ubicación universal que leen DSH (raíz de usuario), Codex, Cursor, Gemini CLI, OpenCode, Amp, GitHub Copilot y otros agentes compatibles.
+- Para los agentes que usan su propio directorio crea enlaces: Claude Code (`~/.claude/skills/`) y Antigravity (`~/.gemini/config/skills/`).
+- Registra las skills en `~/.agents/.skill-lock.json` para poder actualizarlas con la CLI.
+
+Para actualizar después de un `git push`:
+
+```bash
+npx skills update -g -y
+```
+
+### Dónde busca skills DSH
+
 DSH descubre skills locales en estos directorios:
 
 | Ámbito | Rutas |
@@ -94,7 +117,9 @@ DSH descubre skills locales en estos directorios:
 
 La raíz del proyecto es el ancestro más cercano con `.git`; si no hay `.git`, es el directorio de trabajo. El formato es un directorio por skill con `SKILL.md` adentro (también se acepta `<nombre>.md` suelto, pero acá usamos carpetas). El descubrimiento es de un solo nivel: no busca `SKILL.md` anidados.
 
-### Copiar al perfil de usuario (simple)
+### Copiar al perfil de usuario (alternativa manual)
+
+Sin la CLI, para DSH podés copiar las skills a mano:
 
 ```powershell
 $repo = "C:\ruta\a\agent-toolkit"      # ajustá esta ruta
@@ -104,7 +129,7 @@ Copy-Item -Recurse -Force "$repo\skills\*" $destino
 Get-ChildItem $destino
 ```
 
-También sirve `%USERPROFILE%\.agents\skills` (directorio compartido con otros agentes). Si ya tenés una skill con el mismo nombre, revisá antes de sobrescribir. Si después de copiar el catálogo no se actualiza solo, abrí una sesión nueva de DSH. Para actualizar, volvé a copiar (o usá los enlaces de la opción siguiente).
+También sirve `%USERPROFILE%\.agents\skills`, la ruta universal que usa la CLI y que comparten otros agentes. Si ya tenés una skill con el mismo nombre, revisá antes de sobrescribir. Si después de copiar el catálogo no se actualiza solo, abrí una sesión nueva de DSH. Para actualizar, volvé a copiar (o usá los enlaces de la opción siguiente).
 
 ### Enlazar en vez de copiar (se actualiza con `git pull`)
 
@@ -160,7 +185,7 @@ Recordá que el junction es local: no conviene versionarlo en el proyecto que lo
 
 3. Opcional: poné material de apoyo (plantillas, referencias) en `references/` y enlazalo desde `SKILL.md` con ruta relativa, por ejemplo `[Prompt base](references/prompt-base.md)`. No hace falta listar el directorio: se lee solo si se necesita.
 4. Si querés controlar la invocación, el frontmatter admite `disable-model-invocation: true` (solo se invoca escribiendo `/nombre`) y `user-invocable: false`. Si se omiten, ambos ámbitos quedan habilitados.
-5. Agregá una fila a la tabla de este README y probá que aparezca en el catálogo de DSH invocándola con `/nombre` o pidiéndola por su nombre.
+5. Agregá una fila a la tabla de este README y probá que aparezca en el catálogo de tu agente invocándola con `/nombre` o pidiéndola por su nombre.
 
 ## MCP propios (previsto)
 
@@ -190,7 +215,7 @@ Cada MCP debería documentar: qué problema resuelve, requisitos, variables de e
 
 ## Solución rápida de problemas
 
-- **No aparece una skill:** verificá que el archivo esté exactamente en `skills/<nombre>/SKILL.md`, que el frontmatter YAML abra y cierre con `---`, que `name` sea kebab-case y que `description` no esté vacía. Comprobá también que el destino sea una de las raíces de la tabla de instalación (o que el junction exista y apunte bien). Como último recurso, abrí una sesión nueva de DSH.
+- **No aparece una skill:** verificá que el archivo esté exactamente en `skills/<nombre>/SKILL.md`, que el frontmatter YAML abra y cierre con `---`, que `name` sea kebab-case y que `description` no esté vacía. Para la instalación global, comprobá que exista `~/.agents/skills/<nombre>/SKILL.md` (o volvé a correr `npx skills add nelsonp17/agent-toolkit -g -y`); para DSH, que el destino sea una de las raíces de la tabla de instalación. Como último recurso, abrí una sesión nueva del agente.
 - **Aparece con una descripción vieja:** el catálogo se actualiza por watcher; si no ocurre, abrí una sesión nueva.
 - **Mi conector de Linear usa otros nombres de herramientas:** usá las operaciones equivalentes disponibles; las reglas de la skill no cambian.
-- **Cambié de máquina o sistema:** los junctions de Windows no se trasladan; copiá las carpetas de `skills/` a la raíz de skills correspondiente.
+- **Cambié de máquina o sistema:** los junctions de Windows no se trasladan; volvé a instalar globalmente con `npx skills add nelsonp17/agent-toolkit -g -y` o copiá las carpetas de `skills/` a la raíz de skills correspondiente.
