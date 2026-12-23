@@ -1,0 +1,24 @@
+# Secretos y configuración local
+.env
+.env.*
+!.env.example
+*.local
+
+# Dependencias y artefactos
+node_modules/
+dist/
+build/
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Enlaces locales de skills (no versionar junctions/symlinks del workspace)
+.agents/
+.dsh/
+
+# Editor / sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
